@@ -1,0 +1,9 @@
+---
+- name: Include TiUP installation on the control host
+  ansible.builtin.include_tasks: install_tiup.yml
+
+- name: Include topology rendering
+  ansible.builtin.include_tasks: topology.yml
+
+- name: Include cluster deployment
+  ansible.builtin.include_tasks: deploy.yml

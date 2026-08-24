@@ -1,0 +1,20 @@
+global:
+  user: "{{ tidb_cluster_deploy_user }}"
+  ssh_port: {{ tidb_cluster_ssh_port }}
+  deploy_dir: "{{ tidb_cluster_deploy_dir }}"
+  data_dir: "{{ tidb_cluster_data_dir }}"
+
+pd_servers:
+{% for host in tidb_cluster_pd_hosts %}
+  - host: {{ host }}
+{% endfor %}
+
+tidb_servers:
+{% for host in tidb_cluster_tidb_hosts %}
+  - host: {{ host }}
+{% endfor %}
+
+tikv_servers:
+{% for host in tidb_cluster_tikv_hosts %}
+  - host: {{ host }}
+{% endfor %}

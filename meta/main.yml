@@ -1,0 +1,27 @@
+---
+galaxy_info:
+  role_name: tidb_cluster
+  namespace: halif
+  author: halif
+  description: Deploy a production-style multi-host TiDB cluster using tiup cluster
+  license: MIT
+  min_ansible_version: "2.14"
+
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+
+  galaxy_tags:
+    - tidb
+    - database
+    - tiup
+    - distributedsql
+    - cluster
+
+dependencies: []

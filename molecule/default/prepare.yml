@@ -1,0 +1,46 @@
+---
+- name: Prepare
+  hosts: all
+  become: true
+  tasks:
+    - name: Install openssh-server
+      ansible.builtin.apt:
+        name: openssh-server
+        state: present
+        update_cache: true
+
+    - name: Ensure sshd is running and enabled
+      ansible.builtin.systemd:
+        name: ssh
+        state: started
+        enabled: true
+
+    - name: Ensure /root/.ssh directory exists
+      ansible.builtin.file:
+        path: /root/.ssh
+        state: directory
+        mode: '0700'
+
+    # tiup cluster подключается к целевым хостам собственным SSH-клиентом,
+    # независимо от того, как Ansible подключился к control-хосту. Для
+    # smoke-теста генерируем ключ и авторизуем его на себя же (127.0.0.1),
+    # имитируя passwordless-доступ, который в реальном кластере оператор
+    # настраивает заранее на отдельные физические хосты.
+    - name: Generate SSH keypair for self-access
+      ansible.builtin.command: ssh-keygen -q -t rsa -N "" -f /root/.ssh/id_rsa
+      args:
+        creates: /root/.ssh/id_rsa
+
+    - name: Authorize the key for self-login
+      ansible.posix.authorized_key:
+        user: root
+        key: "{{ lookup('file', '/root/.ssh/id_rsa.pub') }}"
+
+    - name: Disable strict host key checking for localhost SSH
+      ansible.builtin.copy:
+        dest: /root/.ssh/config
+        content: |
+          Host 127.0.0.1
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+        mode: '0600'

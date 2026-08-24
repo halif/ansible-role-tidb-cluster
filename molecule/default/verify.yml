@@ -1,0 +1,22 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  vars:
+    tiup_bin_dir: "{{ ansible_env.HOME }}/.tiup/bin"
+    tidb_cluster_name: "molecule-smoke-test"
+  tasks:
+    - name: Display cluster status
+      ansible.builtin.command: "{{ tiup_bin_dir }}/tiup cluster display {{ tidb_cluster_name }}"
+      changed_when: false
+      register: _cluster_display
+
+    - name: Show cluster display output
+      ansible.builtin.debug:
+        var: _cluster_display.stdout_lines
+
+    - name: Verify TiDB SQL port 4000 is listening
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 4000
+        timeout: 180

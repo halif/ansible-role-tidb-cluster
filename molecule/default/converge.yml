@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    tidb_cluster_name: "molecule-smoke-test"
+    # v8.5.7 — версия, которая уже подтверждённо разворачивалась через
+    # tiup playground в связанной роли halif.tidb, поэтому переиспользуем
+    # её здесь для консистентности между двумя ролями.
+    tidb_cluster_version: "v8.5.7"
+    tidb_cluster_pd_hosts: ["127.0.0.1"]
+    tidb_cluster_tikv_hosts: ["127.0.0.1"]
+    tidb_cluster_tidb_hosts: ["127.0.0.1"]
+    tidb_cluster_ssh_user: "root"
+    tidb_cluster_ssh_private_key: "/root/.ssh/id_rsa"
+  roles:
+    - role: halif.tidb_cluster

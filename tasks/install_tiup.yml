@@ -1,0 +1,35 @@
+---
+- name: Install prerequisite packages (RHEL family)
+  ansible.builtin.dnf:
+    name:
+      - curl
+      - tar
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
+
+- name: Install prerequisite packages (Debian family)
+  ansible.builtin.apt:
+    name:
+      - curl
+      - tar
+    state: present
+    update_cache: true
+  when: ansible_facts['os_family'] == 'Debian'
+
+# Официальный публичный установщик TiUP — не требует ни регистрации,
+# ни лицензионных ключей, ни приватных репозиториев.
+- name: Download TiUP install script
+  ansible.builtin.get_url:
+    url: "{{ tiup_install_url }}"
+    dest: /tmp/tiup-install.sh
+    mode: '0755'
+
+- name: Run TiUP install script
+  ansible.builtin.command: /tmp/tiup-install.sh
+  args:
+    creates: "{{ tiup_bin_dir }}/tiup"
+
+- name: Install the cluster component of TiUP
+  ansible.builtin.command: "{{ tiup_bin_dir }}/tiup install cluster"
+  register: _tiup_cluster_component
+  changed_when: "'Downloading' in _tiup_cluster_component.stdout"

@@ -1,0 +1,29 @@
+---
+- name: Check existing TiUP-managed clusters
+  ansible.builtin.command: "{{ tiup_bin_dir }}/tiup cluster list"
+  changed_when: false
+  register: _tiup_cluster_list
+
+- name: Determine whether this cluster is already deployed
+  ansible.builtin.set_fact:
+    tidb_cluster_already_deployed: "{{ tidb_cluster_name in _tiup_cluster_list.stdout }}"
+
+- name: Deploy the TiDB cluster  # noqa: command-instead-of-module
+  ansible.builtin.command: >
+    {{ tiup_bin_dir }}/tiup cluster deploy {{ tidb_cluster_name }} {{ tidb_cluster_version }}
+    {{ tidb_cluster_topology_path }}
+    -u {{ tidb_cluster_ssh_user }}
+    -i {{ tidb_cluster_ssh_private_key }}
+    --yes
+  when: not tidb_cluster_already_deployed
+  changed_when: true
+
+# Запускаем только сразу после первого деплоя. На повторных прогонах
+# роли (кластер уже есть) explicit start не дёргаем — если оператор
+# сам остановил кластер, это осознанное действие, и повторный запуск
+# должен быть таким же осознанным (вручную tiup cluster start), а не
+# автоматическим побочным эффектом каждого прогона роли.
+- name: Start the TiDB cluster  # noqa: command-instead-of-module
+  ansible.builtin.command: "{{ tiup_bin_dir }}/tiup cluster start {{ tidb_cluster_name }}"
+  when: not tidb_cluster_already_deployed
+  changed_when: true
