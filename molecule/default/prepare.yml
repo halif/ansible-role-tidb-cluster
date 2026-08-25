@@ -31,10 +31,20 @@
       args:
         creates: /root/.ssh/id_rsa
 
+    # ВАЖНО: lookup('file', ...) читает файл на control-хосте (там, где
+    # запущен ansible-playbook), а не на управляемой машине — ключ же
+    # сгенерирован тасков выше НА УДАЛЁННОМ хосте. slurp, в отличие от
+    # lookup, выполняется именно на управляемой машине, поэтому здесь
+    # нужен именно он.
+    - name: Read the generated public key
+      ansible.builtin.slurp:
+        src: /root/.ssh/id_rsa.pub
+      register: _self_ssh_pubkey
+
     - name: Authorize the key for self-login
       ansible.posix.authorized_key:
         user: root
-        key: "{{ lookup('file', '/root/.ssh/id_rsa.pub') }}"
+        key: "{{ _self_ssh_pubkey.content | b64decode }}"
 
     - name: Disable strict host key checking for localhost SSH
       ansible.builtin.copy:
