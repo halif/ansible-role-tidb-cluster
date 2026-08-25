@@ -1,36 +1,21 @@
 ---
 tidb_cluster_name: "ansible-managed"
 
-# ОБЯЗАТЕЛЬНО задайте версию явно (например "v8.5.5"). В отличие от
-# playground-роли (halif.tidb), здесь "последняя версия" не подходит —
-# для прод-кластера версия должна быть зафиксирована осознанно, а не
-# "плавать" между запусками.
 tidb_cluster_version: ""
 
-# Список хостов по ролям кластера. Для настоящей отказоустойчивости на
-# каждом из хостов должны быть все три роли одновременно — минимум
-# 3 разных хоста в каждом списке (подробности в README).
 tidb_cluster_pd_hosts: []
 tidb_cluster_tikv_hosts: []
 tidb_cluster_tidb_hosts: []
 
-# SSH-доступ, которым tiup cluster бутстрапит узлы. Предполагается, что
-# passwordless root/sudo-доступ с control-хоста на все узлы кластера
-# уже настроен заранее — роль его не создаёт и не проверяет
-# (см. README, раздел Prerequisites).
 tidb_cluster_ssh_user: "root"
 tidb_cluster_ssh_private_key: "~/.ssh/id_rsa"
 tidb_cluster_ssh_port: 22
 
-# Пользователь и директории на целевых узлах кластера — их создаёт и
-# использует сам tiup, роль их не трогает напрямую.
 tidb_cluster_deploy_user: "tidb"
 tidb_cluster_deploy_dir: "/tidb-deploy"
 tidb_cluster_data_dir: "/tidb-data"
 
-# Путь к сгенерированному topology.yaml на control-хосте.
 tidb_cluster_topology_path: "{{ ansible_env.HOME }}/tidb-cluster-topology.yml"
 
-# TiUP на управляющем (control) хосте — том, где выполняется сама роль.
 tiup_install_url: "https://tiup-mirrors.pingcap.com/install.sh"
 tiup_bin_dir: "{{ ansible_env.HOME }}/.tiup/bin"

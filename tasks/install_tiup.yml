@@ -16,8 +16,6 @@
     update_cache: true
   when: ansible_facts['os_family'] == 'Debian'
 
-# Официальный публичный установщик TiUP — не требует ни регистрации,
-# ни лицензионных ключей, ни приватных репозиториев.
 - name: Download TiUP install script
   ansible.builtin.get_url:
     url: "{{ tiup_install_url }}"
